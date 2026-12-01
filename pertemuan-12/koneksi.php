@@ -6,7 +6,7 @@ $password = "";
 $database = "db-pwd-2622500044";
 
 // Memuat koneksi PHP dengan MySQL menggunakan MySQLi.
-mysql_report(MYSQLI_REPORT_OFF);
+mysqli_report(MYSQLI_REPORT_OFF);
 $koneksi = mysqli_connect($host, $user, $password, $database);
 
 // Memeriksa keberhasilan koneksi.
