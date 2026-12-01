@@ -1,7 +1,28 @@
 <?php
-#kode setelah
-session_start();
-require_once("fungsi.php"); #Penggunaan require_once() memastikan berkas tersebut tersedia dan tidak dimuat berulang kali.
+# dimatikan pada P11
+# session_start();
+require_once("fungsi.php");
+require_once("koneksi.php"); # P11
+
+// P11: Mengambil data kontak dari basis data menggunakan operasi READ.
+$sql = "SELECT * FROM tbl_kontak_2622500044";
+$hasil = mysqli_query($koneksi, $sql);
+
+// P11: Memeriksa keberhasilan kueri SELECT.
+if (!$hasil) {
+    die("Kueri SELECT gagal dijalankan.");
+}
+
+// P11: Mengambil hasil kueri sebagai larik asosiatif.
+$dataKontak = [];
+while ($baris = mysqli_fetch_assoc($hasil)) {
+    $dataKontak[] = $baris;
+}
+
+// P11: Pengujian sementara hasil pengambilan data.
+/* echo "<pre>";
+var_dump($dataKontak);
+echo "</pre>"; */
 
 // P9: Memproses data formulir dan menyimpannya ke dalam session.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -251,49 +272,47 @@ $teknologiWeb = ["HTML", "CSS", "JavaScript", "PHP", "MySQL"];
                 <p class="form-feedback" data-form-feedback aria-live="polite"></p>
             </form>
 
-            <?php if (isset($_SESSION["form_data"])): ?>
-                <?php
-                // Larik asosiatif untuk menghubungkan nama field dengan label.
-                /*
-                kunci larik tidak harus berupa angka.
-                Kunci dapat berupa teks yang memiliki makna tertentu.
-                */
-                $labelMap = [
-                    "nama" => "Nama Lengkap",
-                    "email" => "Email",
-                    "semester" => "Semester",
-                    "tanggal" => "Tanggal Kunjungan",
-                    "jenis_pesan" => "Jenis Pesan",
-                    "prodi" => "Program Studi",
-                ];
-                ?>
-                <article id="hasilkontak" class="submission-result" aria-live="polite">
-                    <h3>Data Formulir yang Dikirim</h3>
-                    <?php foreach ($labelMap as $key => $label): ?>
-                        <p><strong><?= bersihkan($label); ?> :</strong> <?= bersihkan($_SESSION["form_data"][$key]); ?></p>
-                    <?php endforeach; ?>
-
+            <?php if (!empty($dataKontak)): ?>
                     <?php
-                    /*
-                    $key untuk mendapatkan kunci larik.
-                    $label untuk mendapatkan nilai larik.
-                    $key untuk mengakses data formulir pada $_SESSION["form_data"].
-                    */
+                    $labelMap = [
+                        "Nama" => "Nama Lengkap",
+                        "Email" => "Email",
+                        "Semester" => "Semester",
+                        "tanggal" => "Tanggal Kunjungan",
+                        "jenis_pesan" => "Jenis Pesan",
+                        "prodi" => "Program Studi",
+                    ];
                     ?>
-                    <p><strong>Topik yang Diminati:</strong></p>
-                    <?php if (count($_SESSION["form_data"]["minat"]) > 0): ?>
-                        <ul>
-                            <?php foreach ($_SESSION["form_data"]["minat"] as $topik): ?>
-                                <li><?= bersihkan($topik); ?></li>
+                    <?php foreach ($dataKontak as $kontak): ?>
+                        <article id="hasilKontak" class="submission-result" aria-live="polite">
+                            <h3>Data Formulir yang Dikirim</h3>
+                            <?php foreach ($labelMap as $key => $label): ?>
+                                <p><strong><?= bersihkan($label); ?>:</strong> <?= bersihkan($kontak[$key] ?? ""); ?></p>
                             <?php endforeach; ?>
-                        </ul>
-                    <?php else: ?>
-                        <p>Belum ada topik yang dipilih.</p>
-                    <?php endif; ?>
 
-                    <p><strong>Pesan:</strong> <?= nl2br(bersihkan($_SESSION["form_data"]["pesan"])); ?></p>
-                </article>
-            <?php endif; ?>
+                            <?php
+                            // P11: Memecah kolom minat dari database menjadi array agar bisa ditampilkan sebagai daftar.
+                            $daftarMinat = !empty($kontak["minat"]) ? explode(", ", $kontak["minat"]) : [];
+                            ?>
+                            <p><strong>Topik yang Diminati:</strong></p>
+                            <?php if (count($daftarMinat) > 0): ?>
+                                <ul>
+                                    <?php foreach ($daftarMinat as $topik): ?>
+                                        <li><?= bersihkan($topik); ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php else: ?>
+                                <p>Belum ada topik yang dipilih.</p>
+                            <?php endif; ?>
+
+                            <p><strong>Pesan:</strong> <?= nl2br(bersihkan($kontak["pesan"] ?? "")); ?></p>
+                        </article>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <article id="hasilKontak" class="submission-result" aria-live="polite">
+                        <p>Belum ada data kontak di basis data.</p>
+                    </article>
+                <?php endif; ?>
         </section>
     </main>
 
